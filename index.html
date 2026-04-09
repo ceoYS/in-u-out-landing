@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>in u out | 지하철역 기반 오프라인 고객 인터뷰 매칭</title>
+
+    <!--
+    aesthetic_dna: Modern Korean Startup (B2B/B2C Hybrid), Clean & Trustworthy
+    ui_paradigm: Narrative Landing Page with defined contrast bands and structural hierarchy
+    palette: Primary Dark Navy (#0D1B2A), Accent Orange (#F97346), Background #F8FAFC
+    -->
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Pretendard Font (Standard for Modern Korean UI) -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/variable/pretendardvariable.css" />
+
+    <!-- Tailwind Config for Custom Colors/Fonts -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', '"Helvetica Neue"', '"Segoe UI"', '"Apple SD Gothic Neo"', '"Noto Sans KR"', '"Malgun Gothic"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            50: '#F0F3F7',
+                            100: '#DDE4ED',
+                            200: '#BDCBE0',
+                            300: '#91AACD',
+                            400: '#6184B6',
+                            500: '#3D659E',
+                            600: '#2A4C80',
+                            700: '#223D68',
+                            800: '#1F3456',
+                            900: '#0D1B2A',
+                        },
+                        accent: {
+                            100: '#FFF1EB',
+                            400: '#FFAB8E',
+                            500: '#F97346',
+                            600: '#EA580C',
+                        },
+                        graybg: '#F8FAFC'
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(0,0,0,0.08)',
+                        'floating': '0 20px 40px -20px rgba(13, 27, 42, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: "Pretendard Variable", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        details[open] summary ~ * { animation: slideDown 0.3s ease-in-out; }
+        details[open] summary .accordion-icon { transform: rotate(45deg); color: #F97346; }
+
+        @keyframes slideDown {
+            0% { opacity: 0; transform: translateY(-10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .process-line {
+            position: absolute;
+            top: 24px; left: 50%; right: -50%;
+            height: 2px;
+            background: #E2E8F0;
+            z-index: 0;
+        }
+        .process-item:last-child .process-line { display: none; }
+
+        .bg-grain {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="bg-graybg text-[#111827] selection:bg-accent-500 selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300 bg-white/90 backdrop-blur-md border-b border-gray-100 py-4">
+        <div class="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center">
+            <a href="#" class="text-2xl font-black tracking-tighter text-navy-900 flex items-center gap-2">
+                <i class="ph-fill ph-subway text-accent-500 text-3xl"></i>
+                in u out <span class="text-accent-500">.</span>
+            </a>
+            <div class="hidden md:flex gap-8 font-medium text-gray-600">
+                <a href="#audience" class="hover:text-navy-900 transition-colors">서비스 대상</a>
+                <a href="#process" class="hover:text-navy-900 transition-colors">이용 방법</a>
+                <a href="#pricing" class="hover:text-navy-900 transition-colors">예상 비용</a>
+                <a href="#faq" class="hover:text-navy-900 transition-colors">FAQ</a>
+            </div>
+            <div class="flex gap-4">
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLScY9hfeilZqYVjSrbpBHL0-w-6f_zwOCPkPwVL5aon4i-kimw/viewform?usp=publish-editor" target="_blank" class="flex items-center justify-center px-6 py-2.5 rounded-full font-bold bg-navy-900 text-white hover:bg-navy-800 hover:shadow-lg hover:-translate-y-0.5 transition-all">인터뷰 의뢰하기</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-24 lg:pt-48 lg:pb-40 bg-navy-900 overflow-hidden text-white flex items-center min-h-[90vh]">
+        <div class="absolute inset-0 bg-grain z-0"></div>
+        <div class="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-accent-500/8 blur-[140px] rounded-full z-0 pointer-events-none"></div>
+        <div class="absolute bottom-[-20%] right-[-10%] w-[40%] h-[40%] bg-navy-700/30 blur-[100px] rounded-full z-0 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-6 md:px-12 relative z-10 w-full flex flex-col items-center text-center">
+
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/8 border border-white/15 backdrop-blur-sm text-sm font-medium mb-8">
+                <span class="w-2 h-2 rounded-full bg-white/60 animate-pulse"></span>
+                서울 역세권 오프라인 고객 인터뷰 매칭 서비스
+            </div>
+
+            <p class="text-sm font-bold tracking-widest text-accent-400 uppercase mb-4">in u out</p>
+
+            <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.2] md:leading-[1.15] mb-6 tracking-tight">
+                당신 안의 아이디어를<br class="hidden md:block" />
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent-400 to-accent-600">세상 밖으로 꺼내세요</span>
+            </h1>
+
+            <p class="text-lg md:text-xl text-navy-200 max-w-2xl mx-auto mb-6 font-medium leading-relaxed">
+                서울 역세권에서, 창업자와 팀이 잠재 고객을 직접 만나 검증할 수 있도록<br class="hidden md:block"/>
+                20~60분 오프라인 인터뷰 참여자를 빠르고 정확하게 만듭니다
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-3 mb-12 text-sm text-navy-200">
+                <span class="flex items-center gap-1.5 bg-white/8 border border-white/10 px-3 py-1.5 rounded-full"><i class="ph-fill ph-subway text-white/60"></i> 역세권 중심 매칭</span>
+                <span class="flex items-center gap-1.5 bg-white/8 border border-white/10 px-3 py-1.5 rounded-full"><i class="ph-fill ph-clock text-white/60"></i> 20 / 40 / 60분 단위</span>
+                <span class="flex items-center gap-1.5 bg-white/8 border border-white/10 px-3 py-1.5 rounded-full"><i class="ph-fill ph-moon text-white/60"></i> 퇴근 후도 가능</span>
+                <span class="flex items-center gap-1.5 bg-white/8 border border-white/10 px-3 py-1.5 rounded-full"><i class="ph-fill ph-lightning text-white/60"></i> 빠른 매칭</span>
+                <span class="flex items-center gap-1.5 bg-white/8 border border-white/10 px-3 py-1.5 rounded-full"><i class="ph-fill ph-shield-check text-white/60"></i> 선입금 / 종료 후 지급</span>
+                <span class="flex items-center gap-1.5 bg-white/8 border border-white/10 px-3 py-1.5 rounded-full"><i class="ph-fill ph-device-mobile-slash text-white/60"></i> 앱 없이 바로 시작</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-center">
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLScY9hfeilZqYVjSrbpBHL0-w-6f_zwOCPkPwVL5aon4i-kimw/viewform?usp=publish-editor" target="_blank" class="group flex items-center justify-center gap-3 px-8 py-4 rounded-full font-bold bg-accent-500 text-white hover:bg-accent-600 hover:shadow-floating hover:-translate-y-1 transition-all">
+                    인터뷰 의뢰하기
+                    <i class="ph-bold ph-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                </a>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSczrGGuicsqu7yfoA_MKq3rcWZhQGPQDnyE9xNY0aJ0wI8pRA/viewform?usp=publish-editor" target="_blank" class="flex items-center justify-center gap-3 px-8 py-4 rounded-full font-bold bg-white/10 text-white border border-white/20 hover:bg-white/20 backdrop-blur-sm transition-all hover:-translate-y-1">
+                    참여자로 등록하기
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Audience Section -->
+    <section id="audience" class="py-24 bg-graybg relative">
+        <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-navy-900 mb-4 tracking-tight">이런 분들을 위한 서비스입니다</h2>
+                <p class="text-gray-500 text-lg">인터뷰를 의뢰하는 분과 참여하는 분, 모두에게 맞춘 구조입니다</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 lg:gap-12">
+
+                <!-- 의뢰자 Card -->
+                <div class="bg-white rounded-3xl p-10 md:p-12 shadow-soft border border-[#E5E7EB]">
+                    <div class="w-16 h-16 rounded-2xl bg-navy-50 text-navy-900 flex items-center justify-center mb-8">
+                        <i class="ph-duotone ph-rocket-launch text-4xl"></i>
+                    </div>
+                    <div class="inline-block px-3 py-1 rounded-full bg-navy-50 text-sm font-bold text-navy-700 mb-4">인터뷰를 의뢰하는 분</div>
+                    <h3 class="text-2xl font-bold text-navy-900 mb-4 tracking-tight">아이디어와 서비스를<br/>직접 검증하고 싶다면</h3>
+                    <ul class="space-y-3 mb-10 text-gray-700">
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> 창업자</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> PM / PO</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> 마케터</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> 자영업자 / 브랜드 운영자</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> 광고 문구, 랜딩페이지, 아이디어, 서비스 반응을 빠르게 보고 싶은 사람</li>
+                    </ul>
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLScY9hfeilZqYVjSrbpBHL0-w-6f_zwOCPkPwVL5aon4i-kimw/viewform?usp=publish-editor" target="_blank" class="w-full block text-center py-4 rounded-xl font-bold bg-navy-900 text-white hover:bg-navy-800 transition-colors">인터뷰 의뢰 신청하기</a>
+                </div>
+
+                <!-- 참여자 Card -->
+                <div class="bg-navy-800 rounded-3xl p-10 md:p-12 shadow-floating border border-navy-700 text-white">
+                    <div class="w-16 h-16 rounded-2xl bg-accent-500/15 text-accent-500 flex items-center justify-center mb-8 border border-accent-500/20">
+                        <i class="ph-duotone ph-chat-centered-text text-4xl"></i>
+                    </div>
+                    <div class="inline-block px-3 py-1 rounded-full bg-white/10 text-sm font-bold text-white/80 mb-4 border border-white/10">인터뷰에 참여하는 분</div>
+                    <h3 class="text-2xl font-bold text-white mb-4 tracking-tight">짧은 대화로<br/>보상을 받고 싶다면</h3>
+                    <ul class="space-y-3 mb-10 text-navy-200">
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-white/50"></i> 직장인</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-white/50"></i> 일반 성인</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-white/50"></i> 특정 경험 보유자</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-white/50"></i> 퇴근 후 짧게 인터뷰하고 보상을 받고 싶은 사람</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-white/50"></i> 회사 근처 / 생활권 근처에서 참여 가능한 사람</li>
+                    </ul>
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSczrGGuicsqu7yfoA_MKq3rcWZhQGPQDnyE9xNY0aJ0wI8pRA/viewform?usp=publish-editor" target="_blank" class="w-full block text-center py-4 rounded-xl font-bold bg-accent-500 text-white hover:bg-accent-600 transition-colors">참여자로 등록하기</a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Process Flow -->
+    <section id="process" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="text-center mb-20">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navy-100 text-navy-800 text-sm font-bold mb-4">
+                    <i class="ph-fill ph-map-pin"></i> 진행 방식
+                </div>
+                <h2 class="text-3xl md:text-4xl font-bold text-navy-900 mb-4 tracking-tight">4단계로 완성되는 오프라인 인터뷰</h2>
+                <p class="text-gray-500 text-lg">신청부터 인터뷰 완료까지, 복잡한 섭외 없이 운영됩니다</p>
+            </div>
+
+            <div class="relative flex flex-col md:flex-row justify-between gap-12 md:gap-4">
+
+                <!-- Step 1 -->
+                <div class="process-item relative flex-1 flex flex-row md:flex-col items-start md:items-center gap-6 md:gap-4 text-left md:text-center z-10 group">
+                    <div class="process-line hidden md:block"></div>
+                    <div class="flex-shrink-0 w-16 h-16 rounded-full bg-white border-4 border-gray-200 flex items-center justify-center text-xl font-black text-gray-400 group-hover:border-accent-500 group-hover:text-accent-500 transition-colors relative z-10 shadow-sm">1</div>
+                    <div>
+                        <div class="mb-3 text-navy-700"><i class="ph-duotone ph-file-text text-4xl md:mx-auto"></i></div>
+                        <h4 class="text-xl font-bold text-navy-900 mb-2">조건 입력</h4>
+                        <p class="text-gray-500 text-sm leading-relaxed">누구를 만나고 싶은지, 어디서,<br class="hidden md:block"/>언제, 얼마나 필요한지 입력합니다</p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="process-item relative flex-1 flex flex-row md:flex-col items-start md:items-center gap-6 md:gap-4 text-left md:text-center z-10 group">
+                    <div class="process-line hidden md:block"></div>
+                    <div class="flex-shrink-0 w-16 h-16 rounded-full bg-white border-4 border-gray-200 flex items-center justify-center text-xl font-black text-gray-400 group-hover:border-accent-500 group-hover:text-accent-500 transition-colors relative z-10 shadow-sm">2</div>
+                    <div>
+                        <div class="mb-3 text-navy-700"><i class="ph-duotone ph-crosshair text-4xl md:mx-auto"></i></div>
+                        <h4 class="text-xl font-bold text-navy-900 mb-2">참여자 모집</h4>
+                        <p class="text-gray-500 text-sm leading-relaxed">조건에 맞는 사람을<br class="hidden md:block"/>서울 역세권 중심으로 모집합니다</p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="process-item relative flex-1 flex flex-row md:flex-col items-start md:items-center gap-6 md:gap-4 text-left md:text-center z-10 group">
+                    <div class="process-line hidden md:block"></div>
+                    <div class="flex-shrink-0 w-16 h-16 rounded-full bg-white border-4 border-gray-200 flex items-center justify-center text-xl font-black text-gray-400 group-hover:border-accent-500 group-hover:text-accent-500 transition-colors relative z-10 shadow-sm">3</div>
+                    <div>
+                        <div class="mb-3 text-navy-700"><i class="ph-duotone ph-coffee text-4xl md:mx-auto"></i></div>
+                        <h4 class="text-xl font-bold text-navy-900 mb-2">대면 인터뷰 진행</h4>
+                        <p class="text-gray-500 text-sm leading-relaxed">회사 근처 또는 지정 장소에서<br class="hidden md:block"/>20~60분 인터뷰를 진행합니다</p>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="process-item relative flex-1 flex flex-row md:flex-col items-start md:items-center gap-6 md:gap-4 text-left md:text-center z-10 group">
+                    <div class="flex-shrink-0 w-16 h-16 rounded-full bg-navy-900 border-4 border-navy-900 flex items-center justify-center text-xl font-black text-white relative z-10 shadow-soft">4</div>
+                    <div>
+                        <div class="mb-3 text-navy-900"><i class="ph-duotone ph-coin-vertical text-4xl md:mx-auto"></i></div>
+                        <h4 class="text-xl font-bold text-navy-900 mb-2">확인 후 종료</h4>
+                        <p class="text-gray-500 text-sm leading-relaxed">인터뷰 종료 확인 후<br class="hidden md:block"/>사례비 지급 또는 프로젝트 종료</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust & Transparency Block -->
+    <section class="py-16 md:py-20 bg-graybg border-t border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-navy-900 mb-4 tracking-tight">투명하고 안전하게 운영됩니다</h2>
+                <p class="text-gray-500 text-lg">앱이 없어도 실제로 운영되는 구조입니다</p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-2xl p-6 shadow-soft border border-[#E5E7EB]">
+                    <div class="w-10 h-10 rounded-full bg-navy-50 flex items-center justify-center text-navy-900 mb-4">
+                        <i class="ph-bold ph-money text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-navy-900 mb-2">선입금 / 후지급 구조</h4>
+                    <p class="text-sm text-gray-500">의뢰자가 먼저 입금하고, 인터뷰 종료 확인 후 참여자에게 지급됩니다</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-soft border border-[#E5E7EB]">
+                    <div class="w-10 h-10 rounded-full bg-navy-50 flex items-center justify-center text-navy-900 mb-4">
+                        <i class="ph-bold ph-eye text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-navy-900 mb-2">운영자 확인 방식</h4>
+                    <p class="text-sm text-gray-500">모든 매칭과 종료는 운영자가 직접 확인하고 승인합니다</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-soft border border-[#E5E7EB]">
+                    <div class="w-10 h-10 rounded-full bg-navy-50 flex items-center justify-center text-navy-900 mb-4">
+                        <i class="ph-bold ph-bell-ringing text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-navy-900 mb-2">노쇼 기준 운영</h4>
+                    <p class="text-sm text-gray-500">노쇼 발생 시 환불 및 해당 참여자 제재 정책이 명확히 적용됩니다</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-soft border border-[#E5E7EB]">
+                    <div class="w-10 h-10 rounded-full bg-navy-50 flex items-center justify-center text-navy-900 mb-4">
+                        <i class="ph-bold ph-google-logo text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-navy-900 mb-2">Google Form 기반 운영</h4>
+                    <p class="text-sm text-gray-500">현재는 Google Form으로 신청받아 실제 운영됩니다. 앱 없이도 바로 시작 가능합니다</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-24 bg-navy-900 text-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-navy-700/40 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 tracking-tight text-white">인터뷰 유형별 예시</h2>
+                <p class="text-navy-200 text-lg max-w-2xl mx-auto">아직 확정 가격이 아닙니다. 신청 후 조건에 맞게 개별 확인합니다.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+
+                <!-- Card 1: 20분 -->
+                <div class="bg-navy-800/50 backdrop-blur-sm border border-navy-700 rounded-3xl p-8 hover:bg-navy-800 transition-colors group">
+                    <div class="w-12 h-12 rounded-xl bg-navy-700 flex items-center justify-center mb-6">
+                        <i class="ph-duotone ph-timer text-2xl text-accent-400"></i>
+                    </div>
+                    <div class="text-xs font-bold text-navy-400 uppercase tracking-wider mb-2">간단 검증용</div>
+                    <h3 class="text-2xl font-bold mb-1">20분 인터뷰</h3>
+                    <p class="text-navy-300 text-sm mb-6">짧고 빠르게, 핵심 반응만 확인할 때</p>
+
+                    <div class="mb-6 pb-6 border-b border-navy-700">
+                        <div class="text-xs text-navy-400 font-bold mb-1">참여자 보상 예시</div>
+                        <div class="text-2xl font-black text-white">아메리카노 1잔<span class="text-base text-navy-300 font-medium ml-1">수준</span></div>
+                        <div class="text-xs text-navy-400 mt-1">(모바일 쿠폰 / 현금 등)</div>
+                    </div>
+
+                    <ul class="space-y-3 mb-8 text-sm text-navy-200">
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> 광고 문구 / 랜딩 반응 확인</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> 퇴근 후 역세권 카페</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> 가벼운 첫 번째 검증에 적합</li>
+                    </ul>
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLScY9hfeilZqYVjSrbpBHL0-w-6f_zwOCPkPwVL5aon4i-kimw/viewform?usp=publish-editor" target="_blank" class="w-full block text-center py-3 rounded-lg font-bold text-accent-400 bg-navy-900 group-hover:bg-accent-500 group-hover:text-white transition-colors border border-navy-700 group-hover:border-accent-500">의뢰 신청하기</a>
+                </div>
+
+                <!-- Card 2: 40분 (Popular) -->
+                <div class="bg-white rounded-3xl p-8 transform md:-translate-y-4 shadow-[0_0_40px_rgba(249,115,70,0.10)] relative border-2 border-accent-500">
+                    <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-accent-500 text-white px-4 py-1 rounded-full text-xs font-bold tracking-wider">표준 검증용</div>
+                    <div class="w-12 h-12 rounded-xl bg-accent-100 flex items-center justify-center mb-6">
+                        <i class="ph-duotone ph-users-three text-2xl text-accent-600"></i>
+                    </div>
+                    <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">표준 검증용</div>
+                    <h3 class="text-2xl font-bold text-navy-900 mb-1">40분 인터뷰</h3>
+                    <p class="text-gray-500 text-sm mb-6">고객 니즈와 서비스 반응을 함께 확인</p>
+
+                    <div class="mb-6 pb-6 border-b border-gray-100">
+                        <div class="text-xs text-gray-400 font-bold mb-1">참여자 보상 예시</div>
+                        <div class="text-2xl font-black text-navy-900">1~2만원<span class="text-base text-gray-500 font-medium ml-1">수준</span></div>
+                        <div class="text-xs text-gray-400 mt-1">(현금 / 네이버페이 / 상품권 등)</div>
+                    </div>
+
+                    <ul class="space-y-3 mb-8 text-sm text-gray-700 font-medium">
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> 아이디어 / 서비스 반응 확인</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> 구체적인 조건 필터링 가능</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> 가장 많이 사용되는 형태</li>
+                    </ul>
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLScY9hfeilZqYVjSrbpBHL0-w-6f_zwOCPkPwVL5aon4i-kimw/viewform?usp=publish-editor" target="_blank" class="w-full block text-center py-3 rounded-lg font-bold text-white bg-accent-500 hover:bg-accent-600 transition-colors shadow-md hover:shadow-lg">이 형태로 신청하기</a>
+                </div>
+
+                <!-- Card 3: 60분 -->
+                <div class="bg-navy-800/50 backdrop-blur-sm border border-navy-700 rounded-3xl p-8 hover:bg-navy-800 transition-colors group">
+                    <div class="w-12 h-12 rounded-xl bg-navy-700 flex items-center justify-center mb-6">
+                        <i class="ph-duotone ph-briefcase text-2xl text-accent-400"></i>
+                    </div>
+                    <div class="text-xs font-bold text-navy-400 uppercase tracking-wider mb-2">깊이 있는 인터뷰</div>
+                    <h3 class="text-2xl font-bold mb-1">60분 인터뷰</h3>
+                    <p class="text-navy-300 text-sm mb-6">깊은 인사이트가 필요한 집중 인터뷰</p>
+
+                    <div class="mb-6 pb-6 border-b border-navy-700">
+                        <div class="text-xs text-navy-400 font-bold mb-1">참여자 보상 예시</div>
+                        <div class="text-2xl font-black text-white">3~5만원<span class="text-base text-navy-300 font-medium ml-1">수준</span></div>
+                        <div class="text-xs text-navy-400 mt-1">(현금 / 계좌이체 등)</div>
+                    </div>
+
+                    <ul class="space-y-3 mb-8 text-sm text-navy-200">
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> 라이프스타일 / 심층 니즈 파악</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> 특정 경험 보유자 타겟 가능</li>
+                        <li class="flex items-center gap-3"><i class="ph-bold ph-check text-accent-500"></i> 깊이 있는 정성 조사에 적합</li>
+                    </ul>
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLScY9hfeilZqYVjSrbpBHL0-w-6f_zwOCPkPwVL5aon4i-kimw/viewform?usp=publish-editor" target="_blank" class="w-full block text-center py-3 rounded-lg font-bold text-accent-400 bg-navy-900 group-hover:bg-accent-500 group-hover:text-white transition-colors border border-navy-700 group-hover:border-accent-500">의뢰 신청하기</a>
+                </div>
+
+            </div>
+
+            <div class="mt-12 text-center space-y-2 text-sm text-navy-300">
+                <p>* 위 보상은 예시이며, 실제 금액은 인터뷰 조건에 따라 의뢰자와 협의 후 결정됩니다</p>
+                <p>* 인터뷰 의뢰는 신청 후 운영자가 개별 확인합니다 · 일정 조율 및 노쇼 기준 운영 적용</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-24 bg-white">
+        <div class="max-w-3xl mx-auto px-6 md:px-12">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-navy-900 mb-4 tracking-tight">자주 묻는 질문</h2>
+                <p class="text-gray-500 text-lg">궁금한 점이 있으시면 언제든지 문의주세요</p>
+            </div>
+
+            <div class="space-y-4">
+
+                <details class="group bg-graybg rounded-2xl border border-[#E5E7EB] overflow-hidden">
+                    <summary class="flex justify-between items-center font-bold cursor-pointer list-none p-6 text-navy-900 hover:text-accent-500 transition-colors">
+                        <span>어떤 지역에서 진행되나요?</span>
+                        <i class="ph-bold ph-caret-down text-gray-400 accordion-icon transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="text-gray-600 p-6 pt-0 leading-relaxed text-sm">
+                        현재는 서울 지하철 역세권 중심으로 운영됩니다. 의뢰자가 원하는 지하철역 인근(도보 5~10분 이내)의 공개된 카페에서 진행됩니다. 강남, 홍대, 합정, 신촌, 여의도, 판교 등 주요 역세권을 중심으로 빠르게 확대 중입니다.
+                    </div>
+                </details>
+
+                <details class="group bg-graybg rounded-2xl border border-[#E5E7EB] overflow-hidden">
+                    <summary class="flex justify-between items-center font-bold cursor-pointer list-none p-6 text-navy-900 hover:text-accent-500 transition-colors">
+                        <span>인터뷰는 얼마나 걸리나요?</span>
+                        <i class="ph-bold ph-caret-down text-gray-400 accordion-icon transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="text-gray-600 p-6 pt-0 leading-relaxed text-sm">
+                        20분 / 40분 / 60분 3가지 단위로 운영됩니다. 의뢰자가 신청 시 원하는 시간을 선택하고, 해당 시간에 맞는 보상이 설정됩니다. 퇴근 후 짧은 시간에도 참여할 수 있도록 20~40분 단위가 가장 많이 활용됩니다.
+                    </div>
+                </details>
+
+                <details class="group bg-graybg rounded-2xl border border-[#E5E7EB] overflow-hidden">
+                    <summary class="flex justify-between items-center font-bold cursor-pointer list-none p-6 text-navy-900 hover:text-accent-500 transition-colors">
+                        <span>아직 앱이 없어도 이용할 수 있나요?</span>
+                        <i class="ph-bold ph-caret-down text-gray-400 accordion-icon transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="text-gray-600 p-6 pt-0 leading-relaxed text-sm">
+                        네, 지금 바로 이용 가능합니다. 현재는 Google Form으로 신청을 받고 운영자가 직접 매칭을 진행합니다. 앱이나 별도 프로그램 설치 없이 폼 작성 → 운영자 확인 → 매칭 → 인터뷰 → 보상 지급까지 진행됩니다.
+                    </div>
+                </details>
+
+                <details class="group bg-graybg rounded-2xl border border-[#E5E7EB] overflow-hidden">
+                    <summary class="flex justify-between items-center font-bold cursor-pointer list-none p-6 text-navy-900 hover:text-accent-500 transition-colors">
+                        <span>참여자 보상은 어떻게 지급되나요?</span>
+                        <i class="ph-bold ph-caret-down text-gray-400 accordion-icon transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="text-gray-600 p-6 pt-0 leading-relaxed text-sm">
+                        인터뷰가 정상적으로 종료된 후 운영자가 완료를 확인하면 보상이 지급됩니다. 지급 방식은 계좌이체, 네이버페이, 카카오페이, 모바일 상품권 등 다양하게 지원하며, 참여자가 선호하는 방식으로 협의 가능합니다.
+                    </div>
+                </details>
+
+                <details class="group bg-graybg rounded-2xl border border-[#E5E7EB] overflow-hidden">
+                    <summary class="flex justify-between items-center font-bold cursor-pointer list-none p-6 text-navy-900 hover:text-accent-500 transition-colors">
+                        <span>노쇼가 발생하면 어떻게 되나요?</span>
+                        <i class="ph-bold ph-caret-down text-gray-400 accordion-icon transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="text-gray-600 p-6 pt-0 leading-relaxed text-sm">
+                        사전 연락 없이 불참하는 경우 노쇼 처리됩니다. 참여자 노쇼 시 의뢰자에게 비용 환불 또는 재매칭을 진행합니다. 의뢰자 노쇼 시에도 참여자에게 일정 보상이 지급됩니다. 노쇼 이력이 있는 경우 이후 매칭에서 제한될 수 있습니다.
+                    </div>
+                </details>
+
+                <details class="group bg-graybg rounded-2xl border border-[#E5E7EB] overflow-hidden">
+                    <summary class="flex justify-between items-center font-bold cursor-pointer list-none p-6 text-navy-900 hover:text-accent-500 transition-colors">
+                        <span>인터뷰 장소는 어떻게 정해지나요?</span>
+                        <i class="ph-bold ph-caret-down text-gray-400 accordion-icon transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="text-gray-600 p-6 pt-0 leading-relaxed text-sm">
+                        의뢰자가 원하는 지하철역을 선택하면 해당 역 근처의 공개된 프랜차이즈 카페를 운영자가 제안합니다. 의뢰자와 참여자 모두 접근하기 편한 장소로 조율됩니다. 별도 장소를 원하는 경우 협의도 가능합니다.
+                    </div>
+                </details>
+
+                <details class="group bg-graybg rounded-2xl border border-[#E5E7EB] overflow-hidden">
+                    <summary class="flex justify-between items-center font-bold cursor-pointer list-none p-6 text-navy-900 hover:text-accent-500 transition-colors">
+                        <span>참여자를 모집하는 데 얼마나 걸리나요?</span>
+                        <i class="ph-bold ph-caret-down text-gray-400 accordion-icon transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="text-gray-600 p-6 pt-0 leading-relaxed text-sm">
+                        조건의 난이도에 따라 다르지만, 일반적인 조건(직장인, 역세권 가능)은 신청 후 1~3일 내 매칭이 이루어집니다. 매우 구체적인 조건(특정 직군, 특정 경험 등)의 경우 시간이 더 소요될 수 있으며, 운영자가 사전에 안내드립니다.
+                    </div>
+                </details>
+
+                <details class="group bg-graybg rounded-2xl border border-[#E5E7EB] overflow-hidden">
+                    <summary class="flex justify-between items-center font-bold cursor-pointer list-none p-6 text-navy-900 hover:text-accent-500 transition-colors">
+                        <span>인터뷰 내용을 녹음하거나 기록해도 되나요?</span>
+                        <i class="ph-bold ph-caret-down text-gray-400 accordion-icon transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="text-gray-600 p-6 pt-0 leading-relaxed text-sm">
+                        참여자의 사전 동의를 받은 경우에만 녹음 및 기록이 가능합니다. 신청 시 녹음 여부를 선택하면 참여자 모집 시 해당 내용이 안내됩니다. 동의한 참여자만 매칭되며, 수집된 내용은 의뢰자의 서비스 개선 목적으로만 사용되어야 합니다.
+                    </div>
+                </details>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA Footer -->
+    <footer class="bg-navy-900 text-white">
+
+        <div class="py-24 px-6 md:px-12 max-w-5xl mx-auto text-center">
+            <h2 class="text-4xl md:text-5xl font-extrabold mb-6 tracking-tight">
+                당신 안의 아이디어를<br/>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent-400 to-accent-600">세상 밖으로 꺼낼 시간입니다</span>
+            </h2>
+            <p class="text-navy-300 text-lg mb-12">지금 바로 신청하세요. 앱 설치 없이, Google Form으로 즉시 시작합니다.</p>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLScY9hfeilZqYVjSrbpBHL0-w-6f_zwOCPkPwVL5aon4i-kimw/viewform?usp=publish-editor" target="_blank" class="px-8 py-4 rounded-xl font-bold bg-accent-500 text-white hover:bg-accent-600 hover:shadow-[0_10px_30px_rgba(249,115,70,0.25)] hover:-translate-y-1 transition-all text-lg">
+                    인터뷰 의뢰하기 →
+                </a>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSczrGGuicsqu7yfoA_MKq3rcWZhQGPQDnyE9xNY0aJ0wI8pRA/viewform?usp=publish-editor" target="_blank" class="px-8 py-4 rounded-xl font-bold bg-navy-700 text-white hover:bg-navy-600 border border-navy-600 transition-all text-lg">
+                    참여자로 등록하기
+                </a>
+            </div>
+        </div>
+
+        <div class="w-full bg-[#060e18] py-10 px-6 md:px-12 border-t border-navy-800/50">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div>
+                    <div class="text-xl font-black tracking-tighter text-white mb-3 flex items-center gap-2">
+                        <i class="ph-fill ph-subway text-accent-500"></i>
+                        in u out <span class="text-accent-500">.</span>
+                    </div>
+                    <p class="text-navy-400 text-sm">서울 역세권 오프라인 고객 인터뷰 매칭 서비스</p>
+                    <p class="text-navy-500 text-xs mt-2">문의: hello@inuout.kr</p>
+                </div>
+                <div class="flex flex-col items-start md:items-end gap-3">
+                    <div class="flex gap-4 text-sm font-medium text-navy-300">
+                        <a href="#" class="hover:text-white transition-colors">이용약관</a>
+                        <span class="text-navy-700">|</span>
+                        <a href="#" class="text-white/80 hover:text-white transition-colors">개인정보처리방침</a>
+                    </div>
+                    <p class="text-navy-500 text-xs">© 2026 in u out. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scroll with nav offset
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                const targetElement = document.querySelector(targetId);
+                const navHeight = document.querySelector('nav').offsetHeight;
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.getBoundingClientRect().top + window.scrollY - navHeight,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Nav scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('shadow-md');
+            } else {
+                nav.classList.remove('shadow-md');
+            }
+        });
+    </script>
+</body>
+</html>
